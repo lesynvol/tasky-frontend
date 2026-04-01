@@ -1,0 +1,69 @@
+import { defineStore } from "pinia";
+import { ref } from "vue";
+import { taskApi } from "@/api/tasks";
+import type { Task } from "@/types";
+
+export const useTaskStore = defineStore("tasks", () => {
+	const tasks = ref<Task[]>([]);
+	const archive = ref<Task[]>([]);
+	const loading = ref(false);
+
+	async function fetchTasks(params?: Record<string, string>) {
+		loading.value = true;
+		try {
+			tasks.value = await taskApi.getAll(params);
+		} finally {
+			loading.value = false;
+		}
+	}
+
+	async function fetchArchive() {
+		loading.value = true;
+		try {
+			archive.value = await taskApi.getArchive();
+		} finally {
+			loading.value = false;
+		}
+	}
+
+	async function createTask(data: Partial<Task>) {
+		const task = await taskApi.create(data);
+		tasks.value.unshift(task);
+		return task;
+	}
+
+	async function updateTask(id: string, data: Partial<Task>) {
+		const updated = await taskApi.update(id, data);
+		const index = tasks.value.findIndex((t) => t.id === id);
+		if (index !== -1) {
+			if (updated.status === "done") {
+				tasks.value.splice(index, 1);
+			} else {
+				tasks.value[index] = updated;
+			}
+		}
+		return updated;
+	}
+
+	async function deleteTask(id: string) {
+		await taskApi.delete(id);
+		tasks.value = tasks.value.filter((t) => t.id !== id);
+	}
+
+	async function clearArchive() {
+		await taskApi.clearArchive();
+		archive.value = [];
+	}
+
+	return {
+		tasks,
+		archive,
+		loading,
+		fetchTasks,
+		fetchArchive,
+		createTask,
+		updateTask,
+		deleteTask,
+		clearArchive,
+	};
+});
