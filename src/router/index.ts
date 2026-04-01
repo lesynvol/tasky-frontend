@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
+import { useAuthStore } from "../stores/auth";
 
 const router = createRouter({
 	history: createWebHistory(import.meta.env.BASE_URL),
@@ -15,7 +15,7 @@ const router = createRouter({
 			component: () => import("../views/RegisterView.vue"),
 		},
 		{
-			path: "/tasks",
+			path: "/",
 			name: "tasks",
 			component: () => import("../views/TasksView.vue"),
 			meta: { requiresAuth: true },
@@ -45,7 +45,7 @@ const router = createRouter({
 			meta: { requiresAuth: true },
 		},
 		{
-			path: "/task/:id",
+			path: "/tasks/:id",
 			name: "task-detail",
 			component: () => import("../views/TaskDetailView.vue"),
 			meta: { requiresAuth: true },
@@ -53,19 +53,21 @@ const router = createRouter({
 	],
 });
 
-router.beforeEach((to, _from, next) => {
+router.beforeEach((to, _from) => {
 	const authStore = useAuthStore();
 
 	if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-		next({ name: "login" });
-	} else if (
+		return { name: "login" };
+	}
+
+	if (
 		(to.name === "login" || to.name === "register") &&
 		authStore.isAuthenticated
 	) {
-		next({ name: "tasks" });
-	} else {
-		next();
+		return { name: "tasks" };
 	}
+
+	return true;
 });
 
 export default router;

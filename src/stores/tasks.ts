@@ -10,10 +10,18 @@ export const useTaskStore = defineStore("tasks", () => {
 
 	async function fetchTasks(params?: Record<string, string>) {
 		loading.value = true;
+		loadingDelayed.value = false;
+
+		loadingTimer = setTimeout(() => {
+			if (loading.value) loadingDelayed.value = true;
+		}, 300);
+
 		try {
 			tasks.value = await taskApi.getAll(params);
 		} finally {
 			loading.value = false;
+			loadingDelayed.value = false;
+			if (loadingTimer) clearTimeout(loadingTimer);
 		}
 	}
 
@@ -55,10 +63,14 @@ export const useTaskStore = defineStore("tasks", () => {
 		archive.value = [];
 	}
 
+	const loadingDelayed = ref(false);
+	let loadingTimer: ReturnType<typeof setTimeout> | null = null;
+
 	return {
 		tasks,
 		archive,
 		loading,
+		loadingDelayed,
 		fetchTasks,
 		fetchArchive,
 		createTask,
