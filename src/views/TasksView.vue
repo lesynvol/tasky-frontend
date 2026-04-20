@@ -12,10 +12,10 @@ import { useTaskStore } from "../stores/tasks";
 import type { Task } from "../types";
 
 function clearFilters() {
-	filterCategory.value = "";
-	filterPriority.value = "";
-	filterSize.value = "";
-	filterStatus.value = "";
+	filterCategory.value = [];
+	filterPriority.value = [];
+	filterSize.value = [];
+	filterStatus.value = [];
 	sortBy.value = "";
 	progressMin.value = 0;
 	loadTasks();
@@ -25,10 +25,10 @@ const router = useRouter();
 const tasksStore = useTaskStore();
 const categoriesStore = useCategoriesStore();
 
-const filterCategory = ref("");
-const filterPriority = ref("");
-const filterSize = ref("");
-const filterStatus = ref("");
+const filterCategory = ref<string[]>([]);
+const filterPriority = ref<string[]>([]);
+const filterSize = ref<string[]>([]);
+const filterStatus = ref<string[]>([]);
 const sortBy = ref("");
 const progressMin = ref(0);
 
@@ -71,10 +71,12 @@ const tasks = computed(() => {
 
 async function loadTasks() {
 	const params: Record<string, string> = {};
-	if (filterCategory.value) params.categoryId = filterCategory.value;
-	if (filterPriority.value) params.priority = filterPriority.value;
-	if (filterSize.value) params.size = filterSize.value;
-	if (filterStatus.value) params.status = filterStatus.value;
+	if (filterCategory.value.length)
+		params.categoryId = filterCategory.value.join(",");
+	if (filterPriority.value.length)
+		params.priority = filterPriority.value.join(",");
+	if (filterSize.value.length) params.size = filterSize.value.join(",");
+	if (filterStatus.value.length) params.status = filterStatus.value.join(",");
 	if (sortBy.value)
 		params.sortBy = sortBy.value.replace("_asc", "").replace("_desc", "");
 	await tasksStore.fetchTasks(params);
@@ -156,10 +158,10 @@ onMounted(async () => {
           <!-- Clear all -->
           <button
             v-if="
-              filterCategory ||
-              filterPriority ||
-              filterSize ||
-              filterStatus ||
+              filterCategory.length ||
+              filterPriority.length ||
+              filterSize.length ||
+              filterStatus.length ||
               sortBy ||
               progressMin > 0
             "
