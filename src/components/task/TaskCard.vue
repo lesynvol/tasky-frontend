@@ -43,11 +43,18 @@ const sizeLabel: Record<string, string> = {
   >
     <!-- Delete button -->
     <button
-      class="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold opacity-60 hover:opacity-100 transition-opacity"
-      :style="{ backgroundColor: dark ? '#6a9a7e' : '#3d5a47', color: '#ffffff' }"
+      class="absolute top-3 right-3 w-6 h-6 rounded-full grid place-items-center cursor-pointer hover:opacity-80 transition-opacity text-white"
+      :style="{ backgroundColor: dark ? '#6a9a7e' : '#3d5a47' }"
       @click.stop="emit('delete', task.id)"
     >
-      ×
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+        <path
+          d="M1 1L9 9M9 1L1 9"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
 
     <!-- Title -->
@@ -57,7 +64,9 @@ const sizeLabel: Record<string, string> = {
     <div class="text-sm opacity-80 flex flex-col gap-0.5">
       <p>{{ task.category?.name ?? "No category" }}</p>
       <p>{{ priorityLabel[task.priority] }}</p>
-      <p v-if="task.deadline">{{ new Date(task.deadline).toLocaleDateString() }}</p>
+      <p v-if="task.deadline">
+        {{ new Date(task.deadline).toLocaleDateString() }}
+      </p>
     </div>
 
     <!-- Progress -->

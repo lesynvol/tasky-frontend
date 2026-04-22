@@ -6,24 +6,19 @@ import DeadlineFilter from "../components/task/DeadlineFilter.vue";
 import FilterDropdown from "../components/task/FilterDropdown.vue";
 import ProgressFilter from "../components/task/ProgressFilter.vue";
 import TaskCard from "../components/task/TaskCard.vue";
+import TaskForm from "../components/task/TaskForm.vue";
+import AppDrawer from "../components/ui/AppDrawer.vue";
 import LoadingSpinner from "../components/ui/LoadingSpinner.vue";
 import { useCategoriesStore } from "../stores/categories";
 import { useTaskStore } from "../stores/tasks";
 import type { Task } from "../types";
 
-function clearFilters() {
-	filterCategory.value = [];
-	filterPriority.value = [];
-	filterSize.value = [];
-	filterStatus.value = [];
-	sortBy.value = "";
-	progressMin.value = 0;
-	loadTasks();
-}
-
 const router = useRouter();
 const tasksStore = useTaskStore();
 const categoriesStore = useCategoriesStore();
+
+const taskDrawerOpen = ref(false);
+const filtersDrawerOpen = ref(false);
 
 const filterCategory = ref<string[]>([]);
 const filterPriority = ref<string[]>([]);
@@ -54,6 +49,16 @@ const categoryOptions = computed(() =>
 	categoriesStore.categories.map((c) => ({ value: c.id, label: c.name })),
 );
 
+const hasActiveFilters = computed(
+	() =>
+		filterCategory.value.length > 0 ||
+		filterPriority.value.length > 0 ||
+		filterSize.value.length > 0 ||
+		filterStatus.value.length > 0 ||
+		sortBy.value !== "" ||
+		progressMin.value > 0,
+);
+
 const tasks = computed(() => {
 	let result = tasksStore.tasks;
 
@@ -82,12 +87,26 @@ async function loadTasks() {
 	await tasksStore.fetchTasks(params);
 }
 
+function clearFilters() {
+	filterCategory.value = [];
+	filterPriority.value = [];
+	filterSize.value = [];
+	filterStatus.value = [];
+	sortBy.value = "";
+	progressMin.value = 0;
+	loadTasks();
+}
+
 async function handleDelete(id: string) {
 	await tasksStore.deleteTask(id);
 }
 
 function handleOpen(id: string) {
 	router.push({ name: "task-detail", params: { id } });
+}
+
+async function onTaskSaved() {
+	await loadTasks();
 }
 
 onMounted(async () => {
@@ -97,7 +116,7 @@ onMounted(async () => {
 
 <template>
   <AppLayout>
-    <div class="px-4 md:px-8 py-6" @click.self="() => {}">
+    <div class="px-4 md:px-8 py-6">
       <!-- Header row -->
       <div class="flex items-center justify-between mb-4">
         <h1 class="text-2xl font-bold" style="color: #3d5a47">
@@ -106,16 +125,16 @@ onMounted(async () => {
         <button
           class="px-5 py-2 rounded-full text-sm font-semibold cursor-pointer hover:brightness-95 active:scale-95 transition-all"
           style="background-color: #3d5a47; color: #ffffff"
-          @click="router.push({ name: 'task-detail', params: { id: 'new' } })"
+          @click="taskDrawerOpen = true"
         >
           Add Task
         </button>
       </div>
 
-      <!-- Filters -->
-      <div class="flex flex-wrap gap-2 mb-6">
-        <!-- Filters -->
-        <div class="flex flex-wrap gap-2 mb-6">
+      <!-- Filters row -->
+      <div class="flex items-center gap-2 mb-6">
+        <!-- Десктоп фільтри -->
+        <div class="hidden md:flex flex-wrap gap-2 flex-1">
           <FilterDropdown
             v-model="filterCategory"
             filter-id="category"
@@ -157,19 +176,50 @@ onMounted(async () => {
 
           <!-- Clear all -->
           <button
-            v-if="
-              filterCategory.length ||
-              filterPriority.length ||
-              filterSize.length ||
-              filterStatus.length ||
-              sortBy ||
-              progressMin > 0
-            "
+            v-if="hasActiveFilters"
             class="px-4 py-2 rounded-full text-sm font-semibold cursor-pointer transition-all hover:brightness-95 active:scale-95"
             style="background-color: #e74c3c; color: #ffffff"
             @click="clearFilters"
           >
             Clear all
+          </button>
+        </div>
+
+        <!-- Мобільна кнопка фільтрів -->
+        <div class="flex md:hidden items-center gap-2 flex-1">
+          <button
+            class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold cursor-pointer transition-all hover:brightness-95"
+            :style="{
+              backgroundColor: hasActiveFilters ? '#4a5a52' : '#e8c445',
+              color: hasActiveFilters ? '#ffffff' : '#3d5a47',
+            }"
+            @click="filtersDrawerOpen = true"
+          >
+            <span>⚙</span>
+            Filters
+            <span
+              v-if="hasActiveFilters"
+              class="px-1.5 py-0.5 rounded-full text-xs font-bold"
+              style="background-color: rgba(255, 255, 255, 0.25)"
+            >
+              {{
+                filterCategory.length +
+                filterPriority.length +
+                filterSize.length +
+                filterStatus.length +
+                (sortBy ? 1 : 0) +
+                (progressMin > 0 ? 1 : 0)
+              }}
+            </span>
+          </button>
+
+          <button
+            v-if="hasActiveFilters"
+            class="px-3 py-2 rounded-full text-sm font-semibold cursor-pointer transition-all hover:brightness-95"
+            style="background-color: #e74c3c; color: #ffffff"
+            @click="clearFilters"
+          >
+            Clear
           </button>
         </div>
       </div>
@@ -199,5 +249,62 @@ onMounted(async () => {
         />
       </div>
     </div>
+
+    <!-- Task drawer -->
+    <AppDrawer
+      :open="taskDrawerOpen"
+      title="New Task"
+      @close="taskDrawerOpen = false"
+    >
+      <TaskForm @close="taskDrawerOpen = false" @saved="onTaskSaved" />
+    </AppDrawer>
+
+    <!-- Filters drawer (мобільний) -->
+    <AppDrawer
+      :open="filtersDrawerOpen"
+      title="Filters"
+      @close="filtersDrawerOpen = false"
+    >
+      <div class="flex flex-col gap-3">
+        <FilterDropdown
+          v-model="filterCategory"
+          filter-id="category-mobile"
+          label="Category"
+          :options="categoryOptions"
+          @update:model-value="loadTasks"
+        />
+        <ProgressFilter
+          v-model="progressMin"
+          filter-id="progress-mobile"
+          @change="loadTasks"
+        />
+        <DeadlineFilter
+          v-model="sortBy"
+          filter-id="deadline-mobile"
+          @update:model-value="loadTasks"
+        />
+        <FilterDropdown
+          v-model="filterPriority"
+          filter-id="priority-mobile"
+          label="Priority"
+          :options="priorityOptions"
+          @update:model-value="loadTasks"
+        />
+        <FilterDropdown
+          v-model="filterStatus"
+          filter-id="status-mobile"
+          label="State"
+          :options="statusOptions"
+          @update:model-value="loadTasks"
+        />
+        <FilterDropdown
+          v-model="filterSize"
+          filter-id="size-mobile"
+          label="Size"
+          :options="sizeOptions"
+          @update:model-value="loadTasks"
+        />
+      </div>
+    </AppDrawer>
   </AppLayout>
 </template>
