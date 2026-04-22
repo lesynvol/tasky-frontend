@@ -9,22 +9,16 @@ const props = defineProps<{
 const emit = defineEmits<{
 	close: [];
 }>();
-
-watch(
-	() => props.open,
-	(val) => {
-		document.body.style.overflow = val ? "hidden" : "";
-	},
-);
 </script>
 
 <template>
   <Teleport to="body">
     <!-- Overlay -->
+    <!-- Overlay — тільки на мобільному -->
     <Transition name="fade">
       <div
         v-if="open"
-        class="fixed inset-0 z-40"
+        class="fixed inset-0 z-40 md:hidden"
         style="background-color: rgba(0, 0, 0, 0.4)"
         @click="emit('close')"
       ></div>

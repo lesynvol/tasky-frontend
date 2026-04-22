@@ -101,8 +101,10 @@ async function handleDelete(id: string) {
 	await tasksStore.deleteTask(id);
 }
 
+const editingTaskId = ref<string | null>(null);
+
 function handleOpen(id: string) {
-	router.push({ name: "task-detail", params: { id } });
+	editingTaskId.value = id;
 }
 
 async function onTaskSaved() {
@@ -252,11 +254,25 @@ onMounted(async () => {
 
     <!-- Task drawer -->
     <AppDrawer
-      :open="taskDrawerOpen"
-      title="New Task"
-      @close="taskDrawerOpen = false"
+      :open="taskDrawerOpen || !!editingTaskId"
+      :title="editingTaskId ? 'Edit Task' : 'New Task'"
+      @close="
+        () => {
+          taskDrawerOpen = false;
+          editingTaskId = null;
+        }
+      "
     >
-      <TaskForm @close="taskDrawerOpen = false" @saved="onTaskSaved" />
+      <TaskForm
+        :task-id="editingTaskId ?? undefined"
+        @close="
+          () => {
+            taskDrawerOpen = false;
+            editingTaskId = null;
+          }
+        "
+        @saved="onTaskSaved"
+      />
     </AppDrawer>
 
     <!-- Filters drawer (мобільний) -->
