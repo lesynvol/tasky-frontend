@@ -25,10 +25,10 @@ export const useTaskStore = defineStore("tasks", () => {
 		}
 	}
 
-	async function fetchArchive() {
+	async function fetchArchive(params?: Record<string, string>) {
 		loading.value = true;
 		try {
-			archive.value = await taskApi.getArchive();
+			archive.value = await taskApi.getArchive(params);
 		} finally {
 			loading.value = false;
 		}

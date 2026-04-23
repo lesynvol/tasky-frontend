@@ -3,14 +3,12 @@ import { computed, onMounted, ref } from "vue";
 import AppLayout from "../components/layout/AppLayout.vue";
 import DeadlineFilter from "../components/task/DeadlineFilter.vue";
 import FilterDropdown from "../components/task/FilterDropdown.vue";
-import ProgressFilter from "../components/task/ProgressFilter.vue";
 import TaskCard from "../components/task/TaskCard.vue";
 import TaskForm from "../components/task/TaskForm.vue";
 import AppDrawer from "../components/ui/AppDrawer.vue";
 import LoadingSpinner from "../components/ui/LoadingSpinner.vue";
 import { useCategoriesStore } from "../stores/categories";
 import { useTaskStore } from "../stores/tasks";
-import type { Task } from "../types";
 
 const tasksStore = useTaskStore();
 const categoriesStore = useCategoriesStore();
@@ -21,9 +19,7 @@ const filtersDrawerOpen = ref(false);
 const filterCategory = ref<string[]>([]);
 const filterPriority = ref<string[]>([]);
 const filterSize = ref<string[]>([]);
-const filterStatus = ref<string[]>([]);
 const sortBy = ref("");
-const progressMin = ref(0);
 
 const priorityOptions = [
 	{ value: "low", label: "Low" },
@@ -37,12 +33,6 @@ const sizeOptions = [
 	{ value: "large", label: "Large" },
 ];
 
-const statusOptions = [
-	{ value: "not_started", label: "Not started" },
-	{ value: "in_progress", label: "In progress" },
-	{ value: "frozen", label: "Frozen" },
-];
-
 const categoryOptions = computed(() =>
 	categoriesStore.categories.map((c) => ({ value: c.id, label: c.name })),
 );
@@ -52,37 +42,29 @@ const hasActiveFilters = computed(
 		filterCategory.value.length > 0 ||
 		filterPriority.value.length > 0 ||
 		filterSize.value.length > 0 ||
-		filterStatus.value.length > 0 ||
-		sortBy.value !== "" ||
-		progressMin.value > 0,
+		sortBy.value !== "",
 );
 
-const tasks = computed(() => {
-	let result = tasksStore.archive;
-
-	if (progressMin.value > 0) {
-		result = result.filter((task: Task) => {
-			if (!task.subtasks.length) return false;
-			const done = task.subtasks.filter((s) => s.isDone).length;
-			const percent = Math.round((done / task.subtasks.length) * 100);
-			return percent >= progressMin.value;
-		});
-	}
-
-	return result;
-});
+const tasks = computed(() => tasksStore.archive);
 
 async function loadArchive() {
-	await tasksStore.fetchArchive();
+	const params: Record<string, string> = {};
+	if (filterCategory.value.length)
+		params.categoryId = filterCategory.value.join(",");
+	if (filterPriority.value.length)
+		params.priority = filterPriority.value.join(",");
+	if (filterSize.value.length) params.size = filterSize.value.join(",");
+	if (sortBy.value)
+		params.sortBy = sortBy.value.replace("_asc", "").replace("_desc", "");
+	await tasksStore.fetchArchive(params);
 }
 
 function clearFilters() {
 	filterCategory.value = [];
 	filterPriority.value = [];
 	filterSize.value = [];
-	filterStatus.value = [];
 	sortBy.value = "";
-	progressMin.value = 0;
+	loadArchive();
 }
 
 async function handleClearArchive() {
@@ -124,32 +106,26 @@ onMounted(async () => {
             filter-id="arch-category"
             label="Category"
             :options="categoryOptions"
-          />
-          <ProgressFilter
-            v-model="progressMin"
-            filter-id="arch-progress"
+            @update:model-value="loadArchive"
           />
           <DeadlineFilter
             v-model="sortBy"
             filter-id="arch-deadline"
+            @update:model-value="loadArchive"
           />
           <FilterDropdown
             v-model="filterPriority"
             filter-id="arch-priority"
             label="Priority"
             :options="priorityOptions"
-          />
-          <FilterDropdown
-            v-model="filterStatus"
-            filter-id="arch-status"
-            label="State"
-            :options="statusOptions"
+            @update:model-value="loadArchive"
           />
           <FilterDropdown
             v-model="filterSize"
             filter-id="arch-size"
             label="Size"
             :options="sizeOptions"
+            @update:model-value="loadArchive"
           />
 
           <button
@@ -209,7 +185,7 @@ onMounted(async () => {
           :dark="index % 2 !== 0"
           :faded="true"
           @delete="() => {}"
-          @open="(id) => editingTaskId = id"
+          @open="(id) => (editingTaskId = id)"
         />
       </div>
     </div>
@@ -239,32 +215,26 @@ onMounted(async () => {
           filter-id="arch-category-mobile"
           label="Category"
           :options="categoryOptions"
-        />
-        <ProgressFilter
-          v-model="progressMin"
-          filter-id="arch-progress-mobile"
+          @update:model-value="loadArchive"
         />
         <DeadlineFilter
           v-model="sortBy"
           filter-id="arch-deadline-mobile"
+          @update:model-value="loadArchive"
         />
         <FilterDropdown
           v-model="filterPriority"
           filter-id="arch-priority-mobile"
           label="Priority"
           :options="priorityOptions"
-        />
-        <FilterDropdown
-          v-model="filterStatus"
-          filter-id="arch-status-mobile"
-          label="State"
-          :options="statusOptions"
+          @update:model-value="loadArchive"
         />
         <FilterDropdown
           v-model="filterSize"
           filter-id="arch-size-mobile"
           label="Size"
           :options="sizeOptions"
+          @update:model-value="loadArchive"
         />
       </div>
     </AppDrawer>

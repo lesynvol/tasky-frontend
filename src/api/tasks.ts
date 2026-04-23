@@ -7,7 +7,10 @@ export const taskApi = {
 		return api.get<Task[]>(`/tasks${query}`);
 	},
 
-	getArchive: () => api.get<Task[]>("/tasks/archive"),
+	getArchive: (params?: Record<string, string>) => {
+		const query = params ? "?" + new URLSearchParams(params).toString() : "";
+		return api.get<Task[]>(`/tasks/archive${query}`);
+	},
 
 	getById: (id: string) => api.get<Task>(`/tasks/${id}`),
 
