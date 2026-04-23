@@ -5,6 +5,7 @@ import type { Task } from "../../types";
 const props = defineProps<{
 	task: Task;
 	dark?: boolean;
+	faded?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -38,6 +39,7 @@ const sizeLabel: Record<string, string> = {
       backgroundColor: dark ? '#4a5a52' : '#e8c445',
       color: dark ? '#ffffff' : '#3d5a47',
       minHeight: '160px',
+      opacity: faded ? '0.6' : '1',
     }"
     @click="emit('open', task.id)"
   >

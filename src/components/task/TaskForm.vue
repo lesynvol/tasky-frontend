@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { api } from "../../api/client";
 import { taskApi } from "../../api/tasks";
 import { useTaskStore } from "../../stores/tasks";
@@ -37,6 +37,26 @@ const progress = computed(() => {
 	const done = subtasks.value.filter((s) => s.isDone).length;
 	return Math.round((done / subtasks.value.length) * 100);
 });
+
+const allSubtasksDone = computed(
+	() => subtasks.value.length > 0 && subtasks.value.every((s) => s.isDone),
+);
+
+watch(
+	subtasks,
+	(newSubtasks) => {
+		if (
+			newSubtasks.length > 0 &&
+			newSubtasks.every((s) => s.isDone) &&
+			status.value !== "done"
+		) {
+			status.value = "done" as TaskStatus;
+		} else if (newSubtasks.some((s) => !s.isDone) && status.value === "done") {
+			status.value = "in_progress" as TaskStatus;
+		}
+	},
+	{ deep: true },
+);
 
 const priorityOptions: { value: TaskPriority; label: string }[] = [
 	{ value: "low", label: "Low" },
@@ -99,7 +119,6 @@ async function save() {
 				categoryId: selectedCategories.value[0] ?? undefined,
 			});
 
-			// Синхронізуємо підзадачі
 			for (const subtask of subtasks.value) {
 				if (subtask.id) {
 					await api.patch(`/tasks/${props.taskId}/subtasks/${subtask.id}`, {
@@ -172,7 +191,7 @@ async function save() {
     </div>
 
     <template v-else>
-      <!-- Progress bar (тільки при редагуванні) -->
+      <!-- Progress bar -->
       <div v-if="isEditing && subtasks.length" class="flex flex-col gap-1">
         <div
           class="flex justify-between text-xs font-medium"
@@ -191,6 +210,16 @@ async function save() {
             :style="{ width: `${progress}%` }"
           ></div>
         </div>
+      </div>
+
+      <!-- All done banner -->
+      <div
+        v-if="allSubtasksDone"
+        class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium"
+        style="background-color: #e8f0eb; color: #6a9a7e"
+      >
+        <span>✓</span>
+        All subtasks completed — task will be archived on save
       </div>
 
       <!-- Error -->
