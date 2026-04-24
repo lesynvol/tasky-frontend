@@ -28,7 +28,10 @@ function isActive(routeName: string) {
 </script>
 
 <template>
-  <header class="px-6 py-3 flex items-center justify-between" style="background-color: #8aaa95">
+  <header
+    class="px-6 py-3 flex items-center justify-between"
+    style="background-color: #8aaa95"
+  >
     <h2 class="text-xl font-bold" style="color: #3d5a47">{{ greeting }}</h2>
 
     <!-- Desktop nav -->
@@ -54,10 +57,14 @@ function isActive(routeName: string) {
         >
           <img
             v-if="authStore.user?.avatarUrl"
-            :src="authStore.user.avatarUrl"
+            :src="`/avatars/${authStore.user.avatarUrl}.png`"
             class="w-full h-full object-cover"
           />
-          <div v-else class="w-full h-full flex items-center justify-center text-sm font-bold" style="color: #3d5a47">
+          <div
+            v-else
+            class="w-full h-full flex items-center justify-center text-sm font-bold"
+            style="color: #3d5a47"
+          >
             {{ authStore.user?.name?.charAt(0).toUpperCase() }}
           </div>
         </div>
@@ -73,16 +80,23 @@ function isActive(routeName: string) {
         >
           <img
             v-if="authStore.user?.avatarUrl"
-            :src="authStore.user.avatarUrl"
+            :src="`/avatars/${authStore.user.avatarUrl}.png`"
             class="w-full h-full object-cover"
           />
-          <div v-else class="w-full h-full flex items-center justify-center text-sm font-bold" style="color: #3d5a47">
+          <div
+            v-else
+            class="w-full h-full flex items-center justify-center text-sm font-bold"
+            style="color: #3d5a47"
+          >
             {{ authStore.user?.name?.charAt(0).toUpperCase() }}
           </div>
         </div>
       </RouterLink>
 
-      <button @click="mobileMenuOpen = !mobileMenuOpen" class="flex flex-col gap-1 p-1">
+      <button
+        @click="mobileMenuOpen = !mobileMenuOpen"
+        class="flex flex-col gap-1 p-1"
+      >
         <span class="block w-6 h-0.5" style="background-color: #3d5a47"></span>
         <span class="block w-6 h-0.5" style="background-color: #3d5a47"></span>
         <span class="block w-4 h-0.5" style="background-color: #3d5a47"></span>
