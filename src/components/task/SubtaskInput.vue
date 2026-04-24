@@ -2,14 +2,18 @@
 import { ref } from "vue";
 
 const props = defineProps<{
-	modelValue: { title: string; isDone: boolean }[];
+	modelValue: { id?: string; title: string; isDone: boolean }[];
 }>();
 
 const emit = defineEmits<{
-	"update:modelValue": [value: { title: string; isDone: boolean }[]];
+	"update:modelValue": [
+		value: { id?: string; title: string; isDone: boolean }[],
+	];
 }>();
 
 const newSubtask = ref("");
+const editingIndex = ref<number | null>(null);
+const editingTitle = ref("");
 
 function add() {
 	if (!newSubtask.value.trim()) return;
@@ -33,6 +37,28 @@ function remove(index: number) {
 		props.modelValue.filter((_, i) => i !== index),
 	);
 }
+
+function startEdit(index: number) {
+	const item = props.modelValue[index];
+	if (!item) return;
+	editingIndex.value = index;
+	editingTitle.value = item.title;
+}
+
+function saveEdit(index: number) {
+	if (!editingTitle.value.trim()) return;
+	const updated = [...props.modelValue];
+	const item = updated[index];
+	if (item) item.title = editingTitle.value.trim();
+	emit("update:modelValue", updated);
+	editingIndex.value = null;
+	editingTitle.value = "";
+}
+
+function cancelEdit() {
+	editingIndex.value = null;
+	editingTitle.value = "";
+}
 </script>
 
 <template>
@@ -48,15 +74,22 @@ function remove(index: number) {
         @keydown.enter="add"
       />
       <button
-        class="w-9 h-9 rounded-full flex items-center justify-center text-xl cursor-pointer transition-all hover:brightness-95 shrink-0"
+        class="w-9 h-9 rounded-full grid place-items-center cursor-pointer transition-all hover:brightness-95 shrink-0"
         style="background-color: #6a9a7e; color: white"
         @click="add"
       >
-        +
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path
+            d="M5 1V9M1 5H9"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
       </button>
     </div>
 
-    <!-- Список підзадач у два стовпці -->
+    <!-- Список підзадач -->
     <div class="grid grid-cols-2 gap-x-4 gap-y-2">
       <div
         v-for="(subtask, index) in modelValue"
@@ -65,36 +98,69 @@ function remove(index: number) {
       >
         <!-- Чекбокс -->
         <button
-          class="w-5 h-5 rounded shrink-0 flex items-center justify-center cursor-pointer transition-all"
+          class="w-5 h-5 rounded shrink-0 grid place-items-center cursor-pointer transition-all"
           :style="{
             backgroundColor: subtask.isDone ? '#6a9a7e' : 'transparent',
             border: subtask.isDone ? 'none' : '1.5px solid #9ca3af',
           }"
           @click="toggle(index)"
         >
-          <span v-if="subtask.isDone" style="font-size: 10px; color: white"
-            >✓</span
+          <svg
+            v-if="subtask.isDone"
+            width="10"
+            height="10"
+            viewBox="0 0 10 10"
+            fill="none"
           >
+            <path
+              d="M1.5 5L4 7.5L8.5 2.5"
+              stroke="white"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
         </button>
 
-        <!-- Назва -->
-        <span
-          class="text-sm flex-1 truncate"
-          :style="{
-            color: subtask.isDone ? '#9ca3af' : '#3d5a47',
-            textDecoration: subtask.isDone ? 'line-through' : 'none',
-          }"
-        >
-          {{ subtask.title }}
-        </span>
+        <!-- Редагування або назва -->
+        <template v-if="editingIndex === index">
+          <input
+            v-model="editingTitle"
+            class="flex-1 text-sm outline-none border-b bg-transparent"
+            style="border-color: #c8ddd0; color: #3d5a47"
+            @keydown.enter="saveEdit(index)"
+            @keydown.escape="cancelEdit"
+            @blur="saveEdit(index)"
+            autofocus
+          />
+        </template>
+        <template v-else>
+          <span
+            class="text-sm flex-1 truncate cursor-pointer hover:opacity-70"
+            :style="{
+              color: subtask.isDone ? '#9ca3af' : '#3d5a47',
+              textDecoration: subtask.isDone ? 'line-through' : 'none',
+            }"
+            @dblclick="startEdit(index)"
+          >
+            {{ subtask.title }}
+          </span>
+        </template>
 
         <!-- Видалити -->
         <button
-          class="opacity-0 group-hover:opacity-100 text-xs cursor-pointer transition-opacity shrink-0"
-          style="color: #9ca3af"
+          class="opacity-0 group-hover:opacity-100 w-4 h-4 rounded-full grid place-items-center cursor-pointer transition-opacity shrink-0"
+          style="background-color: #9ca3af; color: white"
           @click="remove(index)"
         >
-          ×
+          <svg width="6" height="6" viewBox="0 0 8 8" fill="none">
+            <path
+              d="M1 1L7 7M7 1L1 7"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
         </button>
       </div>
     </div>

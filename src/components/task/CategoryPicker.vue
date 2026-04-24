@@ -68,9 +68,9 @@ async function deleteCategory(id: string) {
 </script>
 
 <template>
-  <div class="flex gap-3 items-start">
+  <div class="flex flex-col gap-3">
     <!-- Існуючі категорії -->
-    <div class="flex-1 flex flex-wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         v-for="cat in categoriesStore.categories"
         :key="cat.id"
@@ -96,22 +96,21 @@ async function deleteCategory(id: string) {
 
     <!-- Створення нової категорії -->
     <div
-      class="shrink-0 w-36 rounded-2xl p-3 flex flex-col gap-2"
+      class="rounded-2xl p-3 flex flex-col gap-2 w-full"
       style="border: 1.5px solid #c8ddd0"
     >
-      <!-- Інпут + кнопка додати -->
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-2">
         <input
           v-model="newCategoryName"
           type="text"
-          placeholder="New..."
-          class="flex-1 text-xs outline-none bg-transparent min-w-0"
+          placeholder="New category..."
+          class="flex-1 text-sm outline-none bg-transparent min-w-0"
           style="color: #3d5a47"
           @keydown.enter="createCategory"
         />
         <button
-          class="w-6 h-6 rounded-full grid place-items-center cursor-pointer transition-all hover:brightness-95 shrink-0 text-white"
-          style="background-color: #6a9a7e"
+          class="w-6 h-6 rounded-full grid place-items-center cursor-pointer transition-all hover:brightness-95 shrink-0"
+          style="background-color: #6a9a7e; color: white"
           :disabled="creating"
           @click="createCategory"
         >
@@ -128,21 +127,20 @@ async function deleteCategory(id: string) {
 
       <p v-if="error" class="text-xs" style="color: #dc2626">{{ error }}</p>
 
-      <!-- Список створених категорій з хрестиком -->
       <div class="flex flex-col gap-1 max-h-28 overflow-y-auto">
         <div
           v-for="cat in categoriesStore.categories"
           :key="cat.id"
-          class="flex items-center justify-between gap-1 px-2 py-1 rounded-full text-xs"
+          class="flex items-center justify-between gap-2 px-2 py-1 rounded-full text-xs"
           style="background-color: #e8f0eb; color: #3d5a47"
         >
           <span class="truncate">{{ cat.name }}</span>
           <button
-            class="shrink-0 w-4 h-4 rounded-full grid place-items-center cursor-pointer hover:opacity-70 transition-opacity text-white"
-            style="background-color: #9ca3af"
+            class="shrink-0 w-4 h-4 rounded-full grid place-items-center cursor-pointer hover:opacity-70 transition-opacity"
+            style="background-color: #9ca3af; color: white"
             @click="deleteCategory(cat.id)"
           >
-            <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+            <svg width="6" height="6" viewBox="0 0 8 8" fill="none">
               <path
                 d="M1 1L7 7M7 1L1 7"
                 stroke="currentColor"
