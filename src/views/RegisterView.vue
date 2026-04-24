@@ -48,7 +48,9 @@ async function handleRegister() {
     <div class="relative flex-1">
       <AuthShapes />
 
-      <div class="relative flex flex-col items-center justify-center min-h-full px-6 py-16">
+      <div
+        class="relative flex flex-col items-center justify-center min-h-full px-6 py-16"
+      >
         <h1 class="text-3xl font-bold mb-8" style="color: #4a5a52">Welcome!</h1>
 
         <div
@@ -62,7 +64,12 @@ async function handleRegister() {
         <AuthCard>
           <AppInput v-model="email" type="email" placeholder="Email" />
           <AppInput v-model="name" type="text" placeholder="Username" />
-          <AppInput v-model="password" type="password" placeholder="Password" />
+          <AppInput
+            v-model="password"
+            type="password"
+            placeholder="Password"
+            @keydown.enter="handleRegister"
+          />
         </AuthCard>
 
         <AppButton class="mt-6" :loading="loading" @click="handleRegister">
@@ -71,7 +78,11 @@ async function handleRegister() {
 
         <p class="mt-4 text-sm" style="color: #4a5a52">
           Have an account?
-          <RouterLink to="/login" class="underline font-medium" style="color: #4a5a52">
+          <RouterLink
+            to="/login"
+            class="underline font-medium"
+            style="color: #4a5a52"
+          >
             Sign In
           </RouterLink>
         </p>

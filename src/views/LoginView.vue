@@ -47,7 +47,9 @@ async function handleLogin() {
     <div class="relative flex-1">
       <AuthShapes />
 
-      <div class="relative flex flex-col items-center justify-center min-h-full px-6 py-16">
+      <div
+        class="relative flex flex-col items-center justify-center min-h-full px-6 py-16"
+      >
         <h1 class="text-3xl font-bold mb-8" style="color: #4a5a52">Welcome!</h1>
 
         <div
@@ -60,7 +62,12 @@ async function handleLogin() {
 
         <AuthCard>
           <AppInput v-model="email" type="email" placeholder="Email" />
-          <AppInput v-model="password" type="password" placeholder="Password" />
+          <AppInput
+            v-model="password"
+            type="password"
+            placeholder="Password"
+            @keydown.enter="handleLogin"
+          />
         </AuthCard>
 
         <AppButton class="mt-6" :loading="loading" @click="handleLogin">
@@ -69,7 +76,11 @@ async function handleLogin() {
 
         <p class="mt-4 text-sm" style="color: #4a5a52">
           No account?
-          <RouterLink to="/register" class="underline font-medium" style="color: #4a5a52">
+          <RouterLink
+            to="/register"
+            class="underline font-medium"
+            style="color: #4a5a52"
+          >
             Log In
           </RouterLink>
         </p>
