@@ -78,6 +78,11 @@ async function onTaskSaved() {
 onMounted(async () => {
 	await Promise.all([loadArchive(), categoriesStore.fetchCategories()]);
 });
+
+async function handleDelete(id: string) {
+	await tasksStore.deleteTask(id);
+	await loadArchive();
+}
 </script>
 
 <template>
@@ -184,7 +189,7 @@ onMounted(async () => {
           :task="task"
           :dark="index % 2 !== 0"
           :faded="true"
-          @delete="() => {}"
+          @delete="handleDelete"
           @open="(id) => (editingTaskId = id)"
         />
       </div>

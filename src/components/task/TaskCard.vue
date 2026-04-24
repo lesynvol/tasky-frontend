@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import type { Task } from "../../types";
+import ConfirmModal from "../ui/ConfirmModal.vue";
 
 const props = defineProps<{
 	task: Task;
@@ -12,6 +13,8 @@ const emit = defineEmits<{
 	delete: [id: string];
 	open: [id: string];
 }>();
+
+const confirmOpen = ref(false);
 
 const progress = computed(() => {
 	if (!props.task.subtasks.length) return 0;
@@ -47,7 +50,7 @@ const sizeLabel: Record<string, string> = {
     <button
       class="absolute top-3 right-3 w-6 h-6 rounded-full grid place-items-center cursor-pointer hover:opacity-80 transition-opacity text-white"
       :style="{ backgroundColor: dark ? '#6a9a7e' : '#3d5a47' }"
-      @click.stop="emit('delete', task.id)"
+      @click.stop="confirmOpen = true"
     >
       <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
         <path
@@ -74,4 +77,15 @@ const sizeLabel: Record<string, string> = {
     <!-- Progress -->
     <p class="text-sm font-semibold mt-auto">{{ progress }}%</p>
   </div>
+
+  <ConfirmModal
+    :open="confirmOpen"
+    @confirm="
+      () => {
+        emit('delete', task.id);
+        confirmOpen = false;
+      }
+    "
+    @cancel="confirmOpen = false"
+  />
 </template>
