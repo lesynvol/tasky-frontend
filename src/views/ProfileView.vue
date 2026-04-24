@@ -70,6 +70,7 @@ async function save() {
 			email: updated.email,
 			avatarUrl: updated.avatarUrl,
 		};
+		localStorage.setItem("user", JSON.stringify(authStore.user));
 
 		password.value = "";
 		confirmPassword.value = "";
