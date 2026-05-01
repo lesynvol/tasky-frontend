@@ -20,13 +20,19 @@ const filterPriority = ref<string[]>([]);
 const sortBy = ref("");
 const progressMin = ref(0);
 const loading = ref(false);
+const showDatePicker = ref(false);
 
 const today = new Date();
-const dateStr = today.toISOString().split("T")[0] ?? "";
-const dateFormatted = today.toLocaleDateString("uk-UA", {
-	day: "2-digit",
-	month: "2-digit",
-	year: "numeric",
+const selectedDate = ref(today.toISOString().split("T")[0] ?? "");
+
+const dateFormatted = computed(() => {
+	const [year, month, day] = selectedDate.value.split("-");
+	return `${day}.${month}.${year}`;
+});
+
+const isToday = computed(() => {
+	const todayStr = today.toISOString().split("T")[0] ?? "";
+	return selectedDate.value === todayStr;
 });
 
 const priorityOptions = [
@@ -90,10 +96,15 @@ const summaryText = computed(() => {
 async function loadToday() {
 	loading.value = true;
 	try {
-		await dailyStore.fetchByDate(dateStr);
+		await dailyStore.fetchByDate(selectedDate.value);
 	} finally {
 		loading.value = false;
 	}
+}
+
+async function onDateChange() {
+	showDatePicker.value = false;
+	await loadToday();
 }
 
 async function onGenerated() {
@@ -109,11 +120,61 @@ onMounted(async () => {
   <AppLayout>
     <div class="px-4 md:px-8 py-6">
       <!-- Header -->
-      <div class="flex items-center gap-3 mb-4">
+      <div class="flex items-center gap-3 mb-4 flex-wrap">
         <h1 class="text-2xl font-bold" style="color: #3d5a47">
           All your tasks for {{ dateFormatted }}
         </h1>
-        <span style="color: #6a9a7e; font-size: 20px">📅</span>
+
+        <!-- Date picker toggle -->
+        <div class="relative">
+          <button
+            class="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:brightness-95"
+            :style="{
+              backgroundColor: isToday ? '#c8ddd0' : '#e8c445',
+              color: '#3d5a47',
+            }"
+            @click="showDatePicker = !showDatePicker"
+          >
+            {{ isToday ? "Today" : "Change date" }}
+          </button>
+
+          <!-- Date input dropdown -->
+          <div
+            v-if="showDatePicker"
+            class="absolute left-0 top-10 z-50 rounded-2xl shadow-lg p-4"
+            style="
+              background-color: #ffffff;
+              border: 1px solid #c8ddd0;
+              min-width: 220px;
+            "
+          >
+            <label
+              class="text-xs font-medium mb-2 block"
+              style="color: #6a9a7e"
+            >
+              Select date
+            </label>
+            <input
+              v-model="selectedDate"
+              type="date"
+              class="w-full px-3 py-2 rounded-xl text-sm outline-none cursor-pointer"
+              style="border: 1.5px solid #c8ddd0; color: #3d5a47"
+              @change="onDateChange"
+            />
+            <button
+              class="mt-3 w-full py-2 rounded-full text-sm font-semibold cursor-pointer hover:brightness-95 transition-all"
+              style="background-color: #c8ddd0; color: #3d5a47"
+              @click="
+                () => {
+                  selectedDate = today.toISOString().split('T')[0] ?? '';
+                  onDateChange();
+                }
+              "
+            >
+              Back to today
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Loading -->
@@ -122,7 +183,7 @@ onMounted(async () => {
       <template v-else>
         <!-- Рандомайзер — якщо задач немає -->
         <div v-if="!hasTasks">
-          <RandomizerForm :date="dateStr" @generated="onGenerated" />
+          <RandomizerForm :date="selectedDate" @generated="onGenerated" />
         </div>
 
         <!-- Список задач -->
